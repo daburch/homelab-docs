@@ -15,6 +15,7 @@ spec:
       labels:
         "app.kubernetes.io/name": homelab-docs
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: homelab-docs
           image: REPLACE_IMAGE
