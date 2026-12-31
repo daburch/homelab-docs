@@ -11,19 +11,61 @@ Caddy is our reverse proxy, handling incoming requests and routing them to the a
 
 ## Configuration
 
-Caddy is configured using a Caddyfile. This file defines the routing rules for incoming requests.
+This example uses the reserved network `192.0.2.0/24` for the LAN. Replace
+both occurrences with the subnet Caddy sees for direct LAN clients. Check the
+connection source before using this policy behind another proxy. Give the
+Caddy service user write access to `/var/log/caddy` before validation.
 
 ```caddyfile
+{
+    admin 127.0.0.1:2019
+}
+
+(edge_access) {
+    log {
+        output file /var/log/caddy/edge-access.json {
+            mode 0600
+            roll_at 00:00
+            roll_size 10MiB
+            roll_keep 14
+            roll_keep_for 168h
+        }
+        format filter {
+            wrap json
+            request>headers delete
+            resp_headers delete
+            request>uri regexp "[?].*$" ""
+        }
+    }
+}
+
+(private_access) {
+    import edge_access
+    @lan remote_ip 192.0.2.0/24
+    log_skip @lan
+}
+
 app.home.arpa {
+    import private_access
+    @outside not remote_ip 192.0.2.0/24
+    respond @outside "Forbidden" 403
     reverse_proxy http://192.0.2.10
     tls /etc/caddy/certs/app.home.arpa.pem /etc/caddy/certs/app.home.arpa-key.pem
 }
 
 docs.example.com {
+    import edge_access
     reverse_proxy http://192.0.2.10
     tls admin@example.com
 }
 ```
+
+The private site's `respond` rule denies requests from outside the LAN.
+`log_skip` only controls logging. The public site logs all requests. On the
+private site, only requests from outside the LAN enter this access log.
+Headers and query strings are removed. Client addresses and paths remain
+sensitive. Rotation runs at midnight or 10 MiB, with up to 14 archives
+and a seven-day age limit checked at rotation.
 
 Application traffic enters through Caddy. Kubernetes hostnames are proxied to the Gateway API data-plane address; the matching `HTTPRoute` selects the application Service. Caddy must preserve the original request hostname so that the Gateway can match the correct route.
 
