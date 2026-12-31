@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 690" role="img" aria-labelledby="title desc">
+  <title id="title">Tekton release pipeline</title>
+  <desc id="desc">A webhook or poller starts an exact-commit run. One checkout writes a verified archive to a per-run NFS claim. Optional tests, BuildKit, and deployment each verify a read-only copy. The registry receives the image, and Chains signs asynchronously. A per-application Lease protects the fresh main-tip check and the digest-pinned apply.</desc>
+  <defs>
+    <marker id="flow-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#8fb3d9"/>
+    </marker>
+    <marker id="source-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#8ed0b6"/>
+    </marker>
+    <style>
+      .canvas { fill: #101820; }
+      .node { fill: #21384b; stroke: #54789b; stroke-width: 1.25; }
+      .snapshot { fill: #183530; stroke: #5d9e8b; stroke-width: 1.25; }
+      .title { fill: #f3f6f8; font: 650 24px system-ui, sans-serif; }
+      .label { fill: #f3f6f8; font: 600 18px system-ui, sans-serif; }
+      .detail { fill: #e3ebf1; font: 14px system-ui, sans-serif; }
+      .note { fill: #bee6d6; font: 550 13px system-ui, sans-serif; }
+      .key { fill: #c8d5df; font: 14px system-ui, sans-serif; }
+      .flow, .source { fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+      .flow { stroke: #8fb3d9; }
+      .source { stroke: #8ed0b6; }
+      .read { stroke-dasharray: 4 4; }
+      .flow.end { marker-end: url(#flow-arrow); }
+      .source.end { marker-end: url(#source-arrow); }
+    </style>
+  </defs>
+
+  <rect class="canvas" width="720" height="690" rx="14"/>
+  <text class="title" x="24" y="39">Tekton release pipeline</text>
+  <path class="flow" d="M25 62H49"/>
+  <text class="key" x="57" y="67">Release flow</text>
+  <path class="source read" d="M165 62H189"/>
+  <text class="key" x="197" y="67">Read-only snapshot</text>
+
+  <path class="flow end" d="M218 149V164"/>
+  <path class="flow end" d="M218 281V296"/>
+  <path class="flow end" d="M218 371V386"/>
+  <path class="flow end" d="M218 467V482"/>
+  <path class="flow end" d="M218 561V576"/>
+  <path class="source end" d="M415 208H475"/>
+  <path class="source read" d="M478 251H448V601"/>
+  <path class="source read end" d="M448 320H415"/>
+  <path class="source read end" d="M448 415H415"/>
+  <path class="source read end" d="M448 601H415"/>
+  <path class="flow" d="M415 444H443"/>
+  <path class="flow end" d="M453 444H475"/>
+
+  <g>
+    <rect class="node" x="24" y="88" width="388" height="59" rx="9"/>
+    <text class="label" x="39" y="112">Webhook or repository poller</text>
+    <text class="detail" x="39" y="134">Submit a PipelineRun for one exact commit SHA.</text>
+  </g>
+
+  <g>
+    <rect class="node" x="24" y="167" width="388" height="112" rx="9"/>
+    <text class="label" x="39" y="193">Checkout Task · patched Git</text>
+    <text class="detail" x="39" y="215">
+      <tspan x="39">Verify the exact commit is in main history.</tspan>
+      <tspan x="39" dy="17">Public repositories clone anonymously.</tspan>
+      <tspan x="39" dy="17">Private checkout uses a short-lived read token in</tspan>
+      <tspan x="39" dy="17">memory. Git clears it after fetching.</tspan>
+    </text>
+  </g>
+
+  <g>
+    <rect class="snapshot" x="478" y="167" width="218" height="100" rx="9"/>
+    <text class="label" x="491" y="193">Verified source archive</text>
+    <text class="detail" x="491" y="215">
+      <tspan x="491">One NFS PVC per release.</tspan>
+      <tspan x="491" dy="17">SHA-256 in the Task result.</tspan>
+      <tspan x="491" dy="17">Claim reclaimed after the run.</tspan>
+    </text>
+  </g>
+
+  <g>
+    <rect class="node" x="24" y="299" width="388" height="70" rx="9"/>
+    <text class="label" x="39" y="324">Test · if configured</text>
+    <text class="detail" x="39" y="345">
+      <tspan x="39">Verify and unpack an isolated source copy.</tspan>
+      <tspan x="39" dy="17">Tests must pass before publishing.</tspan>
+    </text>
+  </g>
+
+  <g>
+    <rect class="node" x="24" y="389" width="388" height="76" rx="9"/>
+    <text class="label" x="39" y="415">Build and publish · BuildKit</text>
+    <text class="detail" x="39" y="438">
+      <tspan x="39">Verify and unpack a fresh source copy.</tspan>
+      <tspan x="39" dy="17">Push the commit tag and report the image digest.</tspan>
+    </text>
+  </g>
+
+  <g>
+    <rect class="node" x="478" y="389" width="218" height="76" rx="9"/>
+    <text class="label" x="491" y="415">Container registry</text>
+    <text class="detail" x="491" y="437">
+      <tspan x="491">Chains signs asynchronously</tspan>
+      <tspan x="491" dy="17">and records provenance.</tspan>
+    </text>
+  </g>
+
+  <g>
+    <rect class="node" x="24" y="485" width="388" height="74" rx="9"/>
+    <text class="label" x="39" y="511">Release gate · acquire the app Lease</text>
+    <text class="detail" x="39" y="533">
+      <tspan x="39">Read the current main tip while holding the Lease.</tspan>
+      <tspan x="39" dy="17">Stop if the release commit is superseded.</tspan>
+    </text>
+  </g>
+
+  <g>
+    <rect class="node" x="24" y="579" width="388" height="87" rx="9"/>
+    <text class="label" x="39" y="604">Deploy · exact image digest</text>
+    <text class="detail" x="39" y="626">
+      <tspan x="39">Verify a fresh copy and check the tip-check age.</tspan>
+      <tspan x="39" dy="17">Apply while the Lease is held.</tspan>
+    </text>
+    <text class="note" x="39" y="659">Confirmed apply → unlock · uncertain apply → keep held</text>
+  </g>
+</svg>
