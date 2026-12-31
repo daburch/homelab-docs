@@ -10,6 +10,8 @@ Expose the dashboard on an internal route such as `https://ci.home.arpa`. If web
 
 ## From event to deployment
 
+[![Tekton pipeline from exact-commit checkout to digest-pinned deployment, with read-only source copies and a release Lease](img/tekton-release-flow.svg)](img/tekton-release-flow.svg)
+
 1. GitHub sends a webhook to the EventListener.
 2. Interceptors validate the webhook signature and filter accepted events before a run can be created.
 3. A TriggerBinding extracts values such as the repository and commit.
